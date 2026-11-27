@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 牌运测试 · 羊年天河水</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    background: linear-gradient(180deg,#0b1f3a 0%,#123a5e 45%,#1a4f7a 100%);
+    color:#eef3fa;
+    display:flex; flex-direction:column; align-items:center;
+    padding:36px 16px 60px;
+    position:relative; overflow-x:hidden;
+  }
+  /* 天河水波纹装饰 */
+  .wave { position:fixed; left:0; right:0; pointer-events:none; opacity:.14; }
+  .wave svg { width:100%; display:block; }
+  .wave1 { bottom:0; }
+  .wave2 { bottom:28px; opacity:.09; }
+  .wrap { max-width:560px; width:100%; position:relative; z-index:2; }
+  .badge {
+    display:inline-block; background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.5);
+    color:#e9c96a; border-radius:20px; padding:5px 16px; font-size:13px; letter-spacing:3px;
+    margin-bottom:12px;
+  }
+  h1 { font-size:27px; text-align:center; color:#f2d47a; letter-spacing:2px; text-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .sub { text-align:center; font-size:14px; color:#a8c4dd; margin:8px 0 24px; line-height:1.7; }
+  .progress-bar { height:6px; background:rgba(212,175,55,.2); border-radius:3px; margin-bottom:24px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,#f2d47a,#d4af37); width:0; transition:width .4s; border-radius:3px; }
+  .card {
+    background:rgba(247,249,252,.97); border-radius:16px;
+    padding:28px 24px; box-shadow:0 10px 30px rgba(4,20,40,.5);
+    display:none; animation:fadeUp .4s ease; color:#22334a;
+  }
+  .card.active { display:block; }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
+  .qnum { font-size:13px; color:#7d95b0; margin-bottom:8px; }
+  .question { font-size:19px; font-weight:bold; margin-bottom:20px; line-height:1.6; }
+  .opt {
+    display:block; width:100%; text-align:left;
+    background:#eef2f8; border:1px solid #c5d4e4; border-radius:12px;
+    padding:14px 16px; margin-bottom:12px; font-size:15px; line-height:1.5;
+    cursor:pointer; transition:all .2s; color:#22334a; font-family:inherit;
+  }
+  .opt:hover { background:#e2ebf5; border-color:#d4af37; transform:translateX(4px); }
+  .result-card {
+    background:rgba(247,249,252,.97); border-radius:16px;
+    padding:30px 24px; box-shadow:0 10px 30px rgba(4,20,40,.5);
+    text-align:center; display:none; animation:fadeUp .5s ease; color:#22334a;
+  }
+  .result-card.active { display:block; }
+  .score { font-size:56px; font-weight:bold; color:#b8860b; }
+  .score small { font-size:15px; color:#7d95b0; }
+  .r-title { font-size:24px; color:#0b1f3a; margin:10px 0 4px; font-weight:bold; }
+  .r-desc { font-size:15px; line-height:1.9; text-align:left; margin-top:14px; color:#3d516b; }
+  .lucky { margin-top:14px; font-size:14px; color:#8a6d1f; background:#f6efdb; border:1px dashed #d4af37; border-radius:10px; padding:12px; line-height:1.8; }
+  .r-score-line { font-size:13px; color:#7d95b0; margin-top:14px; }
+  .retry {
+    margin-top:20px; display:inline-block; padding:12px 36px;
+    background:linear-gradient(135deg,#f2d47a,#d4af37); color:#3a2c0a;
+    border:none; border-radius:30px; font-size:15px; font-weight:bold; cursor:pointer; font-family:inherit;
+    box-shadow:0 4px 12px rgba(212,175,55,.4);
+  }
+  .retry:hover { filter:brightness(1.08); }
+  .footer { margin-top:24px; font-size:12px; color:#6d87a5; text-align:center; }
+</style>
+</head>
+<body>
+  <!-- 天河水波纹（页面底部装饰） -->
+  <div class="wave wave2"><svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#7fb2d9" d="M0,64 C240,110 480,20 720,58 C960,96 1200,30 1440,70 L1440,120 L0,120 Z"></path></svg></div>
+  <div class="wave wave1"><svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#a9cbe8" d="M0,50 C260,100 520,14 780,60 C1040,106 1220,26 1440,64 L1440,120 L0,120 Z"></path></svg></div>
+
+<div class="wrap">
+  <div style="text-align:center"><span class="badge">丁未羊年 · 天河水</span></div>
+  <h1>🐑 2027 牌运测试</h1>
+  <div class="sub">6 道牌桌情景题，照出你羊年的牌运底色<br>答完直接揭晓 · 纯属娱乐，输赢请理性 😄</div>
+  <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+
+  <div id="quiz"></div>
+
+  <div class="result-card" id="result">
+    <div class="score"><span id="score">0</span><small> / 100 羊年牌运值</small></div>
+    <div class="r-title" id="rTitle"></div>
+    <div class="r-desc" id="rDesc"></div>
+    <div class="lucky" id="rlucky"></div>
+    <div class="r-score-line" id="rScore"></div>
+    <button class="retry" onclick="reset()">再测一次 🔁</button>
+  </div>
+
+  <div class="footer">本测试结果由你的答案决定 · 仅供娱乐 · 丁未羊年 2027 🐑</div>
+</div>
+
+<script>
+const questions = [
+  { q:"牌桌上摸到一手烂牌，你的第一反应是？", opts:[
+    { t:"烂牌也打！把烂牌打出气势来", s:14 },
+    { t:"缩着打，尽量少输就是赢", s:6 },
+    { t:"观察对手，找他们的破绽", s:11 },
+    { t:"心里吐槽一百句，脸上笑嘻嘻", s:9 } ]},
+  { q:"连胜三局之后，你会？", opts:[
+    { t:"趁热打铁，气势就是手气", s:13 },
+    { t:"赶紧收手，赢钱离场是真赢", s:8 },
+    { t:"加倍下注，乘胜追击", s:15 },
+    { t:"打完这局就撤，仪式感拉满", s:7 } ]},
+  { q:"有人输了钱在牌桌上甩脸子，你？", opts:[
+    { t:"讲个笑话缓和气氛，牌桌和气最重要", s:10 },
+    { t:"不管他，专注自己的牌", s:12 },
+    { t:"拉他出去透透气，牌品比牌技重要", s:9 },
+    { t:"趁机认真打，机会来了", s:14 } ]},
+  { q:"你觉得赢得一场牌局，靠的是什么？", opts:[
+    { t:"七分天注定，三分靠打拼", s:12 },
+    { t:"技术、记牌、算概率", s:10 },
+    { t:"气场！我上桌就没人敢赢我", s:14 },
+    { t:"心态：输赢都是玩", s:8 } ]},
+  { q:"羊年牌桌，你挑一个幸运物带上，你选？", opts:[
+    { t:"一副用顺手的旧牌", s:11 },
+    { t:"小羊挂件，戴包上", s:15 },
+    { t:"零食！边吃边打运势旺", s:9 },
+    { t:"什么都不带，我就是幸运物", s:13 } ]},
+  { q:"大年初一头一局牌，你开局前会做什么？", opts:[
+    { t:"深呼吸，默念稳住", s:8 },
+    { t:"洗牌的时候偷偷许愿", s:14 },
+    { t:"跟对手放话：今天我状态很好", s:13 },
+    { t:"检查三遍规则，不打无准备之仗", s:10 } ]}
+];
+
+const results = [
+  { min:76, max:99, title:"👑 羊年天选牌神",
+    desc:"答题见真章：你的自信、气势和『敢』字诀，就是羊年牌运最好的养料。丁未天河之水到了你这里全是顺风浪——摸牌如神助，听牌即自摸，别人胡牌靠技术，你胡牌靠命运。牌友们看到你入场都想换桌——不是怕你赢，是怕你赢得太没道理。",
+    lucky:"🍀 幸运色：金色 ｜ 幸运座位：面对门 ｜ 幸运零食：开心果（越吃越开）" },
+  { min:61, max:75, title:"🔥 手气王本王",
+    desc:"你的牌运来自强大的心态：敢下注、敢追击、输了不恋战。羊年摸到好牌的频率明显高于常人，连赢三局只是基本操作。唯一的风险是牌友已经开始研究你的表情——记得练一手扑克脸。",
+    lucky:"🍀 幸运色：红色 ｜ 幸运时段：晚上八点后 ｜ 幸运口头禅：「随便打打」" },
+  { min:46, max:60, title:"📈 稳中有升型",
+    desc:"你打牌（和做人）都讲一个『稳』字：不冒进、不心慌，用脑子赢而不是用命赢。羊年你的牌运小赢不断、偶尔来把大的，像天河水一样细水长流——属于牌桌上最受欢迎的类型：赢时低调，输时不躁。",
+    lucky:"🍀 幸运色：绿色 ｜ 幸运策略：见好就收 ｜ 幸运数字：6 和 8" },
+  { min:31, max:45, title:"⚖️ 平稳如水型",
+    desc:"你的答案透着一股佛系：输赢都是玩，体验大于结果。羊年你的牌运不好不坏，今天赢的明天还回去——赢的是快乐，输的是寂寞。建议多打配合局，靠脑子不靠命。",
+    lucky:"🍀 幸运色：蓝色 ｜ 幸运策略：稳字当头 ｜ 幸运动作：摸牌前搓一搓" },
+  { min:16, max:30, title:"🌧️ 破财消灾型",
+    desc:"你谨慎过头啦——牌桌上你的退缩让好运都没脸进门。好消息：羊年输出去的部分宇宙记账了，会在别处还你（少感冒、少堵车）。建议多看少打，攒人品，猴年再爆发。",
+    lucky:"🍀 幸运色：白色 ｜ 幸运策略：观战为主 ｜ 幸运补偿：请客一顿饭换一年好运" },
+  { min:0,  max:15,  title:"🧊 冷板凳之神",
+    desc:"你太求稳了，稳到牌运都懒得理你。但牌神说了：冷到极致就是转机——你羊年的最佳角色是坐旁边的军师，用脑子赢回来。等明年开春再下场，翻身仗打得漂亮点。",
+    lucky:"🍀 幸运色：灰色 ｜ 幸运策略：不下场，出谋划策 ｜ 幸运翻身日：立春那天" }
+];
+
+let current = 0;
+let totalScore = 0;
+const total = questions.length;
+
+function render() {
+  const box = document.getElementById("quiz");
+  if (current >= total) { finish(); return; }
+  const q = questions[current];
+  document.getElementById("pfill").style.width = (current/total*100) + "%";
+  box.innerHTML = '<div class="card active"><div class="qnum">第 ' + (current+1) + ' / ' + total + ' 题</div><div class="question">' + q.q + '</div>' +
+    q.opts.map((o,i) => '<button class="opt" onclick="answer(' + i + ')">' + o.t + '</button>').join("") + '</div>';
+}
+
+function answer(i) {
+  totalScore += questions[current].opts[i].s;
+  current++;
+  render();
+}
+
+function finish() {
+  document.getElementById("pfill").style.width = "100%";
+  document.getElementById("quiz").innerHTML = "";
+  const maxTotal = 90, minTotal = 36;
+  const score = Math.round((totalScore - minTotal) / (maxTotal - minTotal) * 100);
+  showResult(score);
+}
+
+function showResult(score) {
+  const r = results.find(x => score >= x.min && score <= x.max);
+  document.getElementById("score").textContent = score;
+  document.getElementById("rTitle").textContent = r.title;
+  document.getElementById("rDesc").textContent = r.desc;
+  document.getElementById("rlucky").textContent = r.lucky;
+  document.getElementById("rScore").textContent = "📊 你的答题画像：总分 " + totalScore + " / 90（气势型选手分数高，保守型分数低）";
+  document.getElementById("result").classList.add("active");
+  document.getElementById("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function reset() {
+  current = 0;
+  totalScore = 0;
+  document.getElementById("result").classList.remove("active");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
